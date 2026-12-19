@@ -1,11 +1,11 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { speechLocale } from '../lib/speech'
 
 const API_URL = import.meta.env.VITE_API_URL || ''
 
-const VoiceContext = createContext(null)
+import { VoiceContext } from './VoiceContextValue.js'
 
 export function VoiceProvider({ children }) {
   const [bestLapEnabled, setBestLapEnabled] = useState(true)
@@ -19,13 +19,16 @@ export function VoiceProvider({ children }) {
 
   // Refs for access from socket listeners
   const bestLapEnabledRef = useRef(bestLapEnabled)
-  bestLapEnabledRef.current = bestLapEnabled
   const podiumEnabledRef = useRef(podiumEnabled)
-  podiumEnabledRef.current = podiumEnabled
   const minLapsRef = useRef(minLaps)
-  minLapsRef.current = minLaps
   const voiceIdsRef = useRef(voiceIds)
-  voiceIdsRef.current = voiceIds
+
+  useEffect(() => {
+    bestLapEnabledRef.current = bestLapEnabled
+    podiumEnabledRef.current = podiumEnabled
+    minLapsRef.current = minLaps
+    voiceIdsRef.current = voiceIds
+  }, [bestLapEnabled, podiumEnabled, minLaps, voiceIds])
 
   // Load preferences
   useEffect(() => {
@@ -161,10 +164,4 @@ export function VoiceProvider({ children }) {
       {children}
     </VoiceContext.Provider>
   )
-}
-
-export function useVoice() {
-  const context = useContext(VoiceContext)
-  if (!context) throw new Error('useVoice must be used within VoiceProvider')
-  return context
 }

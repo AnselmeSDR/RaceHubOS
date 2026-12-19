@@ -17,21 +17,24 @@ export default function DriverDisplayDemo() {
   const [selectedDrivers, setSelectedDrivers] = useState([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadDrivers()
-  }, [])
-
-  async function loadDrivers() {
+  async function loadDrivers(signal) {
     try {
-      const res = await fetch(`${API_URL}/drivers`)
+      const res = await fetch(`${API_URL}/drivers`, { signal })
       const data = await res.json()
+      if (signal.aborted) return
       setDrivers(data.data || [])
     } catch (error) {
-      console.error('Failed to load drivers:', error)
+      if (!signal.aborted) console.error('Failed to load drivers:', error)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.resolve().then(() => loadDrivers(controller.signal))
+    return () => controller.abort()
+  }, [])
 
   function toggleDriver(driverId) {
     setSelectedDrivers((prev) => (prev.includes(driverId) ? prev.filter((id) => id !== driverId) : [...prev, driverId]))

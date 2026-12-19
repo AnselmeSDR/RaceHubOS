@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
+import { useNow } from './useNow'
 
 /**
  * Hook to track data freshness based on last server timestamp
@@ -6,15 +7,7 @@ import { useState, useEffect, useMemo } from 'react'
  * @returns {object} { status, age, label }
  */
 export function useDataFreshness(lastServerTime) {
-  const [now, setNow] = useState(Date.now())
-
-  // Update current time every 500ms
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNow(Date.now())
-    }, 500)
-    return () => clearInterval(interval)
-  }, [])
+  const now = useNow(500)
 
   return useMemo(() => {
     if (!lastServerTime) {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RUNNING_SESSION_STATUSES, SessionStatus, SessionType } from '@racehubos/shared'
 import { fastestLapOf, maxLapsOf, toLeaderboardEntries } from '../lib/leaderboardEntries'
 import { useApp } from './AppContext'
@@ -9,7 +9,7 @@ import { EMPTY_TIMING, heartbeatTiming, leaderboardIn, loadedTiming } from './se
 import { useIsStale } from './session/useIsStale'
 import { useSessionSocket } from './session/useSessionSocket'
 
-const SessionContext = createContext(null)
+import { SessionContext } from './SessionContextValue.js'
 
 export function SessionProvider({ children }) {
   const { setSessionActive } = useApp()
@@ -235,13 +235,3 @@ export function SessionProvider({ children }) {
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
-
-export function useSession() {
-  const context = useContext(SessionContext)
-  if (!context) {
-    throw new Error('useSession must be used within a SessionProvider')
-  }
-  return context
-}
-
-export default SessionContext

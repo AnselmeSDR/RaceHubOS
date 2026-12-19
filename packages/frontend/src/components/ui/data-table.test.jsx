@@ -200,3 +200,16 @@ test('the end of the table coming into view asks for more, unless loading or not
   seen(true)
   expect(onLoadMore).toHaveBeenCalledTimes(1)
 })
+
+test('filtering out a selected row clears the selection reported to bulk actions', async () => {
+  const onSelectionChange = vi.fn()
+  render(<DataTable columns={columns} data={rows} searchPlaceholder="Find" onSelectionChange={onSelectionChange} />)
+  await userEvent.click(screen.getAllByRole('checkbox', { name: 'Select row' })[1])
+  const selected = () => onSelectionChange.mock.lastCall[0].map((row) => row.original.id)
+  expect(selected()).toEqual(['b'])
+  const search = screen.getByPlaceholderText('Find')
+  await userEvent.type(search, 'red')
+  expect(selected()).toEqual([])
+  await userEvent.clear(search)
+  expect(selected()).toEqual(['b'])
+})

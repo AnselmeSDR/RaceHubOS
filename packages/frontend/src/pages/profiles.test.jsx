@@ -71,6 +71,16 @@ function renderProfile({ Page, list, record }) {
 describe.each(profiles)('$name profile', (profile) => {
   const { name, list, record, heading, notFound } = profile
 
+  test('leaving the profile aborts its pending request', () => {
+    const fetchMock = vi.fn(() => new Promise(() => {}))
+    vi.stubGlobal('fetch', fetchMock)
+    const { unmount } = renderProfile(profile)
+    const [, options] = fetchMock.mock.calls.find(([url]) => url.endsWith(`/api${list}/${record.id}`))
+    expect(options.signal.aborted).toBe(false)
+    unmount()
+    expect(options.signal.aborted).toBe(true)
+  })
+
   test('shows the identity, actions and recent sessions of the record', async () => {
     stubApi(profile)
     renderProfile(profile)

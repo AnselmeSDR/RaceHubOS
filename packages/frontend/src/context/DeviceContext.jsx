@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useServerSocket } from '../hooks/useServerSocket'
 import * as requests from './device/deviceRequests'
 
@@ -14,7 +14,7 @@ const DEVICE_EVENTS = [
   'cu:connection',
 ]
 
-const DeviceContext = createContext(null)
+import { DeviceContext } from './DeviceContextValue.js'
 
 export function DeviceProvider({ children }) {
   const [connected, setConnected] = useState(false)
@@ -188,13 +188,3 @@ export function DeviceProvider({ children }) {
 
   return <DeviceContext.Provider value={value}>{children}</DeviceContext.Provider>
 }
-
-export function useDevice() {
-  const context = useContext(DeviceContext)
-  if (!context) {
-    throw new Error('useDevice must be used within a DeviceProvider')
-  }
-  return context
-}
-
-export default DeviceContext

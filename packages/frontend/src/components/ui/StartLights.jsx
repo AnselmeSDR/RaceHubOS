@@ -12,9 +12,15 @@ export default function StartLights({ onCancel }) {
   const { cuStatus, startRace } = useDevice()
   const cuStart = cuStatus?.start ?? 9
 
+  const [previous, setPrevious] = useState(cuStart)
+  const [sequence, setSequence] = useState(cuStart >= 1 && cuStart <= 5)
   const [showGo, setShowGo] = useState(false)
-  const [visible, setVisible] = useState(false)
-  const prevStart = useRef(cuStart)
+  const visible = cuStart >= 1 && cuStart <= 7
+  if (previous !== cuStart) {
+    setPrevious(cuStart)
+    setShowGo(sequence && (cuStart === 0 || cuStart === 7))
+    setSequence((cuStart >= 1 && cuStart <= 5) || (sequence && cuStart === 7))
+  }
   const wasInSequence = useRef(false)
 
   const audioCtxRef = useRef(null)
@@ -33,7 +39,9 @@ export default function StartLights({ onCancel }) {
       gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration)
       osc.start()
       osc.stop(ctx.currentTime + duration)
-    } catch {}
+    } catch {
+      /* Audio may be unavailable. */
+    }
   }, [])
 
   // Play sound on each light change
@@ -61,7 +69,7 @@ export default function StartLights({ onCancel }) {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [handleCancel])
+  }, [handleCancel, cuStart, startRace])
 
   useEffect(() => {
     if (cuStart >= 1 && cuStart <= 5) {
@@ -70,28 +78,11 @@ export default function StartLights({ onCancel }) {
   }, [cuStart])
 
   useEffect(() => {
-    if (cuStart >= 1 && cuStart <= 7) {
-      setVisible(true)
-    } else if (cuStart === 0 && wasInSequence.current) {
-      const timer = setTimeout(() => {
-        setVisible(false)
-        wasInSequence.current = false
-      }, 2500)
-      return () => clearTimeout(timer)
-    } else {
-      setVisible(false)
-    }
-    prevStart.current = cuStart
-  }, [cuStart])
-
-  useEffect(() => {
-    const wasLights = prevStart.current >= 1 && prevStart.current <= 7
-    if ((cuStart === 7 || cuStart === 0) && wasLights && wasInSequence.current) {
-      setShowGo(true)
-      const timer = setTimeout(() => setShowGo(false), 2500)
-      return () => clearTimeout(timer)
-    }
-  }, [cuStart])
+    if (cuStart !== 7 && (cuStart < 1 || cuStart > 5)) wasInSequence.current = false
+    if (!showGo) return
+    const timer = setTimeout(() => setShowGo(false), 2500)
+    return () => clearTimeout(timer)
+  }, [cuStart, showGo])
 
   if (!visible && !showGo) return null
 

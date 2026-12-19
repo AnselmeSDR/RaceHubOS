@@ -78,7 +78,9 @@ async function main() {
     const pollTimer = setInterval(async () => {
       try {
         await cu.poll();
-      } catch (e) {}
+      } catch {
+        /* Keep polling after a failed diagnostic request. */
+      }
     }, 100);
 
     console.log('Commands:');

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
@@ -24,22 +24,28 @@ export default function TrackProfile() {
   const [showEdit, setShowEdit] = useState(false)
   const [showResetConfirm, setShowResetConfirm] = useState(false)
 
-  useEffect(() => {
-    loadTrack()
-  }, [id])
+  const loadTrack = useCallback(
+    (signal) => {
+      return fetch(`${API_URL}/api/tracks/${id}`, { signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((result) => {
+          if (!signal?.aborted) setTrack(result?.data ?? null)
+        })
+        .catch((error) => {
+          if (!signal?.aborted) console.error('Failed to load track:', error)
+        })
+        .finally(() => {
+          if (!signal?.aborted) setLoading(false)
+        })
+    },
+    [id]
+  )
 
-  async function loadTrack() {
-    try {
-      const res = await fetch(`${API_URL}/api/tracks/${id}`)
-      if (!res.ok) return
-      const data = await res.json()
-      setTrack(data.data)
-    } catch (error) {
-      console.error('Failed to load track:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  useEffect(() => {
+    const controller = new AbortController()
+    loadTrack(controller.signal)
+    return () => controller.abort()
+  }, [loadTrack])
 
   async function handleResetStats() {
     setShowResetConfirm(false)

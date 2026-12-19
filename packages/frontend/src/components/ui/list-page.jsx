@@ -47,7 +47,8 @@ export function ListPage({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [initialPrefs, setInitialPrefs] = useState(null)
   const [prefsLoaded, setPrefsLoaded] = useState(!preferenceKey)
-  const [viewMode, setViewMode] = useState(renderGrid ? 'grid' : 'list')
+  const hasGrid = Boolean(renderGrid)
+  const [viewMode, setViewMode] = useState(hasGrid ? 'grid' : 'list')
 
   const columns = [createSelectColumn(t), ...userColumns]
 
@@ -66,13 +67,13 @@ export function ListPage({
           columnOrder: orderData.success && orderData.data ? orderData.data : [],
         })
         if (viewData.success && viewData.data) setViewMode(viewData.data)
-        else if (renderGrid && defaultViewData.success && defaultViewData.data) setViewMode(defaultViewData.data)
+        else if (hasGrid && defaultViewData.success && defaultViewData.data) setViewMode(defaultViewData.data)
       })
       .catch(() => {
         setInitialPrefs({ columnVisibility: {}, columnOrder: [] })
       })
       .finally(() => setPrefsLoaded(true))
-  }, [preferenceKey])
+  }, [preferenceKey, hasGrid])
 
   function handleViewModeChange(mode) {
     // The pictures glide from their place in one view to their place in the other
@@ -94,7 +95,7 @@ export function ListPage({
     totalCount: totalCount ?? data.length,
     viewMode,
     onViewModeChange: handleViewModeChange,
-    hasGrid: !!renderGrid,
+    hasGrid,
     onAdd,
     addLabel,
   })

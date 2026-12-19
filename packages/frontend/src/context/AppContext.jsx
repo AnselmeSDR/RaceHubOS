@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { SessionType } from '@racehubos/shared'
 
 const KEYS = {
@@ -16,7 +16,7 @@ function loadBool(key, defaultValue) {
   return stored !== null ? stored === 'true' : defaultValue
 }
 
-const AppContext = createContext(null)
+import { AppContext } from './AppContextValue.js'
 
 export function AppProvider({ children }) {
   // Theme
@@ -87,20 +87,13 @@ export function AppProvider({ children }) {
 
   // Race override: SessionContext calls setSessionActive
   const [sessionActive, setSessionActive] = useState(false)
-  const wasActiveRef = useRef(false)
-
+  const [previousActive, setPreviousActive] = useState(sessionActive)
+  if (previousActive !== sessionActive) {
+    setPreviousActive(sessionActive)
+    setStandingsPref(!sessionActive)
+  }
   const sidebarOpen = sessionActive ? false : sidebarPref
   const showStandings = standingsPref
-
-  useEffect(() => {
-    if (sessionActive) {
-      wasActiveRef.current = true
-      setStandingsPref(false)
-    } else if (wasActiveRef.current) {
-      wasActiveRef.current = false
-      setStandingsPref(true)
-    }
-  }, [sessionActive])
 
   return (
     <AppContext.Provider
@@ -131,10 +124,4 @@ export function AppProvider({ children }) {
       {children}
     </AppContext.Provider>
   )
-}
-
-export function useApp() {
-  const context = useContext(AppContext)
-  if (!context) throw new Error('useApp must be used within AppProvider')
-  return context
 }

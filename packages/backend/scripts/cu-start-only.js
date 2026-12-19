@@ -47,7 +47,9 @@ async function main() {
     const poll = setInterval(async () => {
       try {
         await cu.poll();
-      } catch (e) {}
+      } catch {
+        /* Keep polling after a failed diagnostic request. */
+      }
     }, 50); // Poll faster to catch transitions
 
     await new Promise((r) => setTimeout(r, 500));

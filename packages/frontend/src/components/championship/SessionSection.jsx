@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Flag, UserMinus } from 'lucide-react'
 import { isSessionUnderway, SessionStatus, SessionType } from '@racehubos/shared'
@@ -90,6 +90,12 @@ export default function SessionSection({
   const { t } = useTranslation('championships')
   const { cuStatus, socketConnected, connected: deviceConnected } = useDevice()
   const live = useSession()
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (!session?.id || session.finishedAt) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [session?.id, session?.finishedAt])
   const [confirmingReset, setConfirmingReset] = useState(false)
   const sectionRef = useRef(null)
 
@@ -187,7 +193,7 @@ export default function SessionSection({
             startedAt: live.startedAt,
             pauses: live.pauses,
             finishedAt: session.finishedAt,
-            now: Date.now(),
+            now,
           })}
           isActive={state.isActive}
           isPaused={state.isPaused}

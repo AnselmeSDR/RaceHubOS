@@ -118,7 +118,7 @@ async function main() {
   });
 
   cu.on('status', (status) => {
-    const { fuel, start, mode, pit, display } = status;
+    const { fuel, start, mode, pit } = status;
     const startNames = [
       'RACING',
       'LIGHTS_1',
@@ -223,11 +223,11 @@ async function main() {
             await cu.poll();
             break;
 
-          case 'i':
+          case 'i': {
             const info = await cu.getInfo();
             console.log('ℹ️  Info:', info);
             break;
-
+          }
           case 'q':
             console.log('👋 Quitting...');
             clearInterval(pollInterval);
@@ -251,7 +251,9 @@ async function main() {
       clearInterval(pollInterval);
       try {
         await cu.disconnect();
-      } catch (e) {}
+      } catch {
+        /* Keep polling after a failed diagnostic request. */
+      }
       saveLog();
       console.log(`📝 Log saved to: ${logFile}`);
       process.exit(0);
