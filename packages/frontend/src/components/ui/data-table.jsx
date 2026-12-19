@@ -1,12 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useImperativeHandle, useMemo, useState, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from '@tanstack/react-table'
+import { flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, createTable } from '@tanstack/react-table'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -60,6 +54,74 @@ function mergeColumnOrder(savedOrder, columns) {
   return merged
 }
 
+function useTableSnapshot({
+  data,
+  columns,
+  onSortChange,
+  preferenceKey,
+  sorting,
+  columnFilters,
+  columnVisibility,
+  columnOrder,
+  rowSelection,
+  globalFilter,
+  setSorting,
+  setColumnVisibility,
+  setColumnFilters,
+  setRowSelection,
+  setGlobalFilter,
+}) {
+  // Each snapshot owns its row models. Keep the table state controlled by React.
+  return useMemo(() => {
+    return createTableSnapshot({
+      data,
+      columns,
+      renderFallbackValue: null,
+      manualSorting: Boolean(onSortChange),
+      onSortingChange(updater) {
+        const next = typeof updater === 'function' ? updater(sorting) : updater
+        setSorting(next)
+        const sort = next[0]
+        onSortChange?.(sort ? { id: sort.id, desc: sort.desc } : null)
+      },
+      onColumnVisibilityChange(updater) {
+        const next = typeof updater === 'function' ? updater(columnVisibility) : updater
+        setColumnVisibility(next)
+        savePref(`columns:${preferenceKey}`, next)
+      },
+      onColumnFiltersChange: setColumnFilters,
+      onRowSelectionChange: setRowSelection,
+      onGlobalFilterChange: setGlobalFilter,
+      getCoreRowModel: getCoreRowModel(),
+      getSortedRowModel: getSortedRowModel(),
+      getFilteredRowModel: getFilteredRowModel(),
+      initialState: { sorting, columnFilters, columnVisibility, columnOrder, rowSelection, globalFilter },
+    })
+  }, [
+    data,
+    columns,
+    onSortChange,
+    preferenceKey,
+    sorting,
+    columnFilters,
+    columnVisibility,
+    columnOrder,
+    rowSelection,
+    globalFilter,
+    setSorting,
+    setColumnVisibility,
+    setColumnFilters,
+    setRowSelection,
+    setGlobalFilter,
+  ])
+}
+
+function createTableSnapshot(options) {
+  const instance = createTable(options)
+  instance.setOptions((current) => ({ ...current, state: instance.initialState }))
+  return instance
+}
+
 function savePref(key, value) {
   if (!key) return
   fetch(`${API_URL}/api/preferences/${key}`, {
@@ -93,7 +155,7 @@ export function DataTable({
   const [columnVisibility, setColumnVisibility] = useState(initialPrefs?.columnVisibility || {})
   const [columnOrder, setColumnOrder] = useState(() => mergeColumnOrder(initialPrefs?.columnOrder, columns))
   const [rowSelection, setRowSelection] = useState({})
-  if (clearSelectionRef) clearSelectionRef.current = () => setRowSelection({})
+  useImperativeHandle(clearSelectionRef, () => () => setRowSelection({}), [])
   const [globalFilter, setGlobalFilter] = useState('')
 
   const sentinelRef = useRef(null)
@@ -113,14 +175,6 @@ export function DataTable({
     observer.observe(sentinelRef.current)
     return () => observer.disconnect()
   }, [hasMore, loadingMore, onLoadMore])
-
-  function handleVisibilityChange(updater) {
-    setColumnVisibility((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater
-      savePref(`columns:${preferenceKey}`, next)
-      return next
-    })
-  }
 
   // Drag & drop reorder
   function handleDragStart(e, colId) {
@@ -161,44 +215,30 @@ export function DataTable({
     dragCol.current = null
   }
 
-  function handleSortingChange(updater) {
-    setSorting((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : updater
-      if (onSortChange) {
-        const sort = next[0]
-        onSortChange(sort ? { id: sort.id, desc: sort.desc } : null)
-      }
-      return next
-    })
-  }
-
-  const table = useReactTable({
+  const table = useTableSnapshot({
     data,
     columns,
-    manualSorting: !!onSortChange,
-    onSortingChange: handleSortingChange,
-    onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: handleVisibilityChange,
-    onRowSelectionChange: setRowSelection,
-    onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      columnOrder,
-      rowSelection,
-      globalFilter,
-    },
+    onSortChange,
+    preferenceKey,
+    sorting,
+    columnFilters,
+    columnVisibility,
+    columnOrder,
+    rowSelection,
+    globalFilter,
+    setSorting,
+    setColumnVisibility,
+    setColumnFilters,
+    setRowSelection,
+    setGlobalFilter,
   })
 
   const selectedRows = table.getFilteredSelectedRowModel().rows
 
+  const reportSelection = useEffectEvent(() => onSelectionChange?.(selectedRows))
   useEffect(() => {
-    onSelectionChange?.(selectedRows)
-  }, [rowSelection])
+    reportSelection()
+  }, [rowSelection, globalFilter, columnFilters])
 
   const toggleableColumns = table
     .getAllColumns()

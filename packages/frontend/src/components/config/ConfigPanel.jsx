@@ -2,9 +2,10 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import ControllerSlot from './ControllerSlot'
 
+const controllers = [1, 2, 3, 4, 5, 6]
+
 export default function ConfigPanel({ configs, drivers, cars, onConfigChange, disabled }) {
   const { t } = useTranslation('race')
-  const controllers = [1, 2, 3, 4, 5, 6]
 
   // Collect all used driver and car IDs
   const { usedDriverIds, usedCarIds } = useMemo(() => {
