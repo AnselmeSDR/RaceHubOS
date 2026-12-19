@@ -74,14 +74,22 @@ export function useFetch(url, options = {}) {
   }, [url, enabled])
 
   useEffect(() => {
-    fetchData()
+    let active = true
+    queueMicrotask(() => {
+      if (active) fetchData()
+    })
 
     if (refetchInterval && enabled) {
       const interval = setInterval(fetchData, refetchInterval)
-      return () => clearInterval(interval)
+      return () => {
+        active = false
+        clearInterval(interval)
+        abortControllerRef.current?.abort()
+      }
     }
 
     return () => {
+      active = false
       if (abortControllerRef.current) {
         abortControllerRef.current.abort()
       }
@@ -129,7 +137,13 @@ export function useFetchAll(endpoints, options = {}) {
   }, [endpoints, enabled])
 
   useEffect(() => {
-    fetchAll()
+    let active = true
+    queueMicrotask(() => {
+      if (active) fetchAll()
+    })
+    return () => {
+      active = false
+    }
   }, [fetchAll])
 
   return { data, loading, error, refetch: fetchAll }

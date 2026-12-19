@@ -128,7 +128,6 @@ test.describe('Championship Detailed Tests', () => {
 
   test('StandingsTabs - Tab switching', async ({ page }) => {
     // Find standings section
-    const standingsSection = page.locator('text=Classement General').locator('..')
 
     // Find tab buttons (exact text match for tabs)
     const practiceTab = page.locator('button').filter({ hasText: 'Essais Libres' })
@@ -226,7 +225,6 @@ test.describe('Championship Detailed Tests', () => {
 
   test('Session selection persists', async ({ page }) => {
     // Get current URL
-    const initialUrl = page.url()
 
     // Find and click a different session button if available
     const sessionButtons = page.locator('button').filter({ hasText: /^(EL|Q\d+|R\d+)$/ })

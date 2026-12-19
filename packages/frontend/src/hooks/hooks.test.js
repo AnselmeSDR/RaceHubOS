@@ -49,3 +49,19 @@ test('useWindowEvents: each listed window event to the handler of the moment, no
   expect(first).toHaveBeenCalledTimes(1)
   expect(second).toHaveBeenCalledTimes(1)
 })
+
+test('freshness changes without a new packet and stops ticking on unmount', () => {
+  vi.useFakeTimers({ now: 1000 })
+  try {
+    const { result, unmount } = renderHook(() => hooks.useDataFreshness(1000))
+    expect(result.current.status).toBe('live')
+    act(() => vi.advanceTimersByTime(2000))
+    expect(result.current.status).toBe('delayed')
+    act(() => vi.advanceTimersByTime(3000))
+    expect(result.current.status).toBe('offline')
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
+})

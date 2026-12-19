@@ -64,7 +64,9 @@ async function main() {
     pollTimer = setInterval(async () => {
       try {
         await cu.poll();
-      } catch (e) {}
+      } catch {
+        /* Keep polling after a failed diagnostic request. */
+      }
     }, 200);
 
     // Get initial status
@@ -150,7 +152,9 @@ async function main() {
     if (pollTimer) clearInterval(pollTimer);
     try {
       await cu.disconnect();
-    } catch (e) {}
+    } catch {
+      /* Keep polling after a failed diagnostic request. */
+    }
     saveLog();
   }
 }

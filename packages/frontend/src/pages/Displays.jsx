@@ -28,22 +28,28 @@ export default function Displays() {
     { id: 'unused', label: t('tabs.unused'), Icon: AlertTriangle },
   ]
 
-  useEffect(() => {
-    loadData()
-  }, [])
-
-  async function loadData() {
+  async function loadData(signal) {
     try {
-      const [driversRes, carsRes] = await Promise.all([fetch(`${API_URL}/drivers`), fetch(`${API_URL}/cars`)])
+      const [driversRes, carsRes] = await Promise.all([
+        fetch(`${API_URL}/drivers`, { signal }),
+        fetch(`${API_URL}/cars`, { signal }),
+      ])
       const [driversData, carsData] = await Promise.all([driversRes.json(), carsRes.json()])
+      if (signal.aborted) return
       setDrivers(driversData.data || [])
       setCars(carsData.data || [])
     } catch (error) {
-      console.error('Failed to load data:', error)
+      if (!signal.aborted) console.error('Failed to load data:', error)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
+
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.resolve().then(() => loadData(controller.signal))
+    return () => controller.abort()
+  }, [])
 
   function toggleDriver(driverId) {
     setSelectedDrivers((prev) => (prev.includes(driverId) ? prev.filter((id) => id !== driverId) : [...prev, driverId]))

@@ -74,7 +74,9 @@ async function main() {
     pollTimer = setInterval(async () => {
       try {
         await cu.poll();
-      } catch (e) {}
+      } catch {
+        /* Keep polling after a failed diagnostic request. */
+      }
     }, 100);
 
     // 1. RESET
@@ -125,7 +127,9 @@ async function main() {
     if (pollTimer) clearInterval(pollTimer);
     try {
       await cu.disconnect();
-    } catch (e) {}
+    } catch {
+      /* Keep polling after a failed diagnostic request. */
+    }
 
     log.endTime = new Date().toISOString();
     log.timers = timers;

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   flexRender,
@@ -393,32 +393,4 @@ export function DataTable({
       )}
     </div>
   )
-}
-
-// Selection column helper. `t` must be a translation function (common namespace).
-export function createSelectColumn(t) {
-  return {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label={t('selectAll')}
-        className="h-4 w-4"
-      />
-    ),
-    cell: ({ row }) => (
-      <div onClick={(e) => e.stopPropagation()}>
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label={t('selectRow')}
-          className="h-4 w-4"
-        />
-      </div>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    size: 40,
-  }
 }

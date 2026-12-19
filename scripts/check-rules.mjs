@@ -126,7 +126,7 @@ rule('session-types-from-shared', 'Les valeurs de la base viennent de @racehubos
   const S = 'draft|ready|active|paused|finishing|finished|planned';
   const contexts = [
     new RegExp(`(?:\\w+\\.)?(?:sessionType|currentPhase|type|phase)\\s*(?:===|!==|==|!=|=|:)\\s*'(?:${V})'`),
-    new RegExp(`\\btype=\"(?:${V})\"`),
+    new RegExp(`\\btype="(?:${V})"`),
     new RegExp(`(?:\\w+\\??\\.)?status\\s*(?:===|!==|==|!=)\\s*'(?:${S})'`),
     new RegExp(`\\bstatus:\\s*'(?:${S})'`),
     new RegExp(`(?:\\w+\\??\\.)?mode\\s*(?:===|!==|==|!=|:)\\s*'(?:manual|auto)'`),
