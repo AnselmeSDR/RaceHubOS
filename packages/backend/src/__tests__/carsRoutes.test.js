@@ -78,10 +78,19 @@ describe('GET /api/cars', () => {
     expect(res.body).toMatchObject({ total: 3, hasMore: true });
   });
 
-  test('a bad sort answers 500', async () => {
+  test.each(['limit=0', 'limit=1001', 'limit=2abc', 'offset=-1', 'offset=1.2', 'sortOrder=bad'])(
+    'rejects invalid list parameters (%s)',
+    async (query) => {
+      const res = await api.get('/api/cars?' + query);
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    }
+  );
+
+  test('a bad sort answers 400', async () => {
     const res = await api.get('/api/cars?sortBy=nope');
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ success: false, error: 'Failed to fetch cars' });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ success: false, error: 'Invalid sort field' });
   });
 });
 

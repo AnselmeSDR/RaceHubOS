@@ -60,10 +60,10 @@ describe('GET /api/tracks', () => {
     expect(res.body).toMatchObject({ total: 3, hasMore: true });
   });
 
-  test('a bad sort answers 500', async () => {
+  test('a bad sort answers 400', async () => {
     const res = await api.get('/api/tracks?sortBy=nope');
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ success: false, error: 'Failed to fetch tracks' });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ success: false, error: 'Invalid sort field' });
   });
 });
 

@@ -96,11 +96,11 @@ describe('GET /api/drivers', () => {
     expect(res.body).toMatchObject({ total: 3, hasMore: true });
   });
 
-  test('a bad sort answers 500, even one named like an object method', async () => {
+  test('a bad sort answers 400, even one named like an object method', async () => {
     for (const sortBy of ['nope', 'toString']) {
       const res = await api.get(`/api/drivers?sortBy=${sortBy}`);
-      expect(res.status).toBe(500);
-      expect(res.body).toEqual({ success: false, error: 'Failed to fetch drivers' });
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({ success: false, error: 'Invalid sort field' });
     }
   });
 });
